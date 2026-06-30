@@ -1,0 +1,36 @@
+﻿# Java
+backend/target/
+target/
+*.class
+*.jar
+
+# Node
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Runtime and temp
+.runtime/
+tools/
+tmp/
+/tmp/
+.audit/
