@@ -98,7 +98,17 @@ function handleLogout() {
 }
 
 .logout-btn {
+  color: #ffffff !important;
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
   box-shadow: none;
+}
+
+.logout-btn:hover,
+.logout-btn:focus-visible {
+  color: #ffffff !important;
+  background: var(--primary-dark) !important;
+  border-color: var(--primary-dark) !important;
 }
 
 @media (max-width: 760px) {
@@ -111,4 +121,3 @@ function handleLogout() {
   }
 }
 </style>
-

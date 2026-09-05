@@ -2,9 +2,9 @@ server:
   port: 8080
 
 spring:
-  # 默认使用 H2 内存数据库（零配置启动）
+  # 默认使用本地文件 H2 数据库，课表和任务在重启后仍会保留
   datasource:
-    url: jdbc:h2:mem:taskmanager;DB_CLOSE_DELAY=-1;MODE=MySQL
+    url: jdbc:h2:file:./data/taskmanager;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE
     driver-class-name: org.h2.Driver
     username: sa
     password:
@@ -16,6 +16,10 @@ spring:
     init:
       mode: always
       schema-locations: classpath:db/schema-h2.sql
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 # MyBatis-Plus 配置
 mybatis-plus:
@@ -37,6 +41,4 @@ logging:
     root: info
     com.taskmanager: info
     org.springframework.security: warn
-
-
 

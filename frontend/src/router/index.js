@@ -26,6 +26,12 @@ const routes = [
         meta: { title: '任务管理' }
       },
       {
+        path: 'timetable',
+        name: 'Timetable',
+        component: () => import('@/views/TimetableView.vue'),
+        meta: { title: '我的课表' }
+      },
+      {
         path: 'news',
         name: 'News',
         component: () => import('@/views/NewsView.vue'),
@@ -66,5 +72,4 @@ router.beforeEach((to, from, next) => {
 })
 
 export default router
-
 

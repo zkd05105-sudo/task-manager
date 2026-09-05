@@ -4,7 +4,7 @@ TaskManager 是一个基于 Spring Boot 和 Vue 3 的轻量级团队任务管理
 
 ## 项目简介
 
-系统内置 MENTOR 与 INTERN 两类角色。MENTOR 可以创建、分配和管理团队任务；INTERN 主要查看并处理分配给自己的任务。项目默认使用 H2 内存数据库，开箱即可运行；也提供 MySQL 建表脚本和演示数据脚本，便于切换到持久化数据库。
+系统内置 MENTOR 与 INTERN 两类角色。MENTOR 可以创建、分配和管理团队任务；INTERN 主要查看并处理分配给自己的任务。项目默认使用本地文件型 H2 数据库，开箱即可运行且重启后保留任务与课表；也提供 MySQL 建表脚本和演示数据脚本，便于切换到生产级持久化数据库。
 
 ## 功能特性
 
@@ -28,7 +28,7 @@ TaskManager 是一个基于 Spring Boot 和 Vue 3 的轻量级团队任务管理
 | 后端框架 | Spring Boot | 3.3.5 |
 | 安全认证 | Spring Security + JWT | 6.x / 0.12.6 |
 | ORM | MyBatis-Plus | 3.5.5 |
-| 数据库 | H2 / MySQL | 默认 H2 |
+| 数据库 | H2 / MySQL | 默认文件型 H2 |
 | 前端框架 | Vue 3 | 3.5 |
 | 构建工具 | Vite | 5.4 |
 | UI 组件库 | Element Plus | 2.8 |
@@ -87,7 +87,7 @@ start-frontend.bat
 
 建议先启动后端，再启动前端。脚本使用相对路径，会尝试查找系统已安装的 Java、Maven、Node.js，也支持项目内 `.runtime` / `tools` 目录中的便携运行时。
 
-### 后端启动（默认 H2）
+### 后端启动（默认文件型 H2）
 
 ```bash
 cd backend
@@ -100,7 +100,7 @@ mvn spring-boot:run
 
 - API: `http://localhost:8080`
 - H2 Console: `http://localhost:8080/h2-console`
-- JDBC URL: `jdbc:h2:mem:taskmanager`
+- JDBC URL: `jdbc:h2:file:./data/taskmanager;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE`
 - 用户名: `sa`
 - 密码: 留空
 
@@ -128,7 +128,13 @@ Vite 会把 `/api` 请求代理到 `http://localhost:8080`，因此前端启动�
 
 ## 数据库说明
 
-默认 H2 会在启动时自动建表，并在 `sys_user` 为空时初始化演示数据。当前演示数据包含 5 个账号、22 条任务、10 条技术资讯和 12 条任务资讯关联，覆盖任务状态、优先级、到期提醒、逾期提醒和权限分配场景。
+默认文件型 H2 会在启动时自动建表，并在首次启动、`sys_user` 为空时初始化演示数据。数据库文件保存在后端工作目录下的 `data/`，默认不会随重启丢失。当前演示数据包含 5 个账号、22 条任务、10 条技术资讯和 12 条任务资讯关联，覆盖任务状态、优先级、到期提醒、逾期提醒和权限分配场景。
+
+## 课表导入与 PDF
+
+登录后进入“我的课表”，上传学校导出的 `.xls` 或 `.xlsx` 总课表。系统会先读取可选班级列并展示课程预览；确认后，课程会保存到当前登录用户。再次导入同一学期、同一班级时，只替换该用户已有的对应课表，避免重复记录。
+
+课表支持按周次查看，且会保留课程周次、单双周、教师、地点与原表中的特别安排。点击“导出 PDF”可直接下载当前周课表的 PDF。
 
 如需使用 MySQL：
 
@@ -194,4 +200,3 @@ mvn spring-boot:run -Dspring-boot.run.profiles=mysql
 - `backend/target/`、`frontend/node_modules/`、`frontend/dist/`、IDE 配置、日志和本地临时文件不应纳入仓库。
 - CSV 导出为当前页任务数据导出，不是全量数据库导出。
 - 资讯模块依赖外部公开 API；网络不可用时会自动使用缓存或本地兜底数据。
-

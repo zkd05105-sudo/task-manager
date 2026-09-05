@@ -20,6 +20,10 @@
         <el-icon><List /></el-icon>
         <span>任务管理</span>
       </el-menu-item>
+      <el-menu-item index="/timetable">
+        <el-icon><Calendar /></el-icon>
+        <span>我的课表</span>
+      </el-menu-item>
       <el-menu-item index="/news">
         <el-icon><Reading /></el-icon>
         <span>实时资讯</span>
@@ -31,7 +35,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { DataAnalysis, List, Reading } from '@element-plus/icons-vue'
+import { Calendar, DataAnalysis, List, Reading } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const activeMenu = computed(() => '/' + route.path.split('/')[1])
@@ -117,4 +121,3 @@ const activeMenu = computed(() => '/' + route.path.split('/')[1])
   background: #fff;
 }
 </style>
-

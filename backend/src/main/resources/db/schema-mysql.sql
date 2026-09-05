@@ -11,6 +11,8 @@ CREATE DATABASE IF NOT EXISTS taskmanager
 USE taskmanager;
 
 -- 用户表
+DROP TABLE IF EXISTS timetable_entry;
+DROP TABLE IF EXISTS timetable_import;
 DROP TABLE IF EXISTS task_news;
 DROP TABLE IF EXISTS news;
 DROP TABLE IF EXISTS task;
@@ -50,6 +52,41 @@ CREATE TABLE task (
     FOREIGN KEY (creator_id) REFERENCES sys_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='任务表';
 
+-- 课表导入批次
+CREATE TABLE timetable_import (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    owner_id BIGINT NOT NULL COMMENT '课表所属用户ID',
+    term VARCHAR(200) NOT NULL COMMENT '学期名称',
+    class_name VARCHAR(100) NOT NULL COMMENT '班级列名称',
+    source_file_name VARCHAR(255) COMMENT '原始文件名',
+    special_notes TEXT COMMENT '无法结构化的特别安排原文',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_timetable_import_owner_term_class (owner_id, term, class_name),
+    INDEX idx_timetable_import_owner (owner_id),
+    FOREIGN KEY (owner_id) REFERENCES sys_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户课表导入批次';
+
+-- 课表条目
+CREATE TABLE timetable_entry (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    import_id BIGINT NOT NULL COMMENT '课表导入批次ID',
+    course_name VARCHAR(200) NOT NULL COMMENT '课程名称',
+    teacher VARCHAR(100) COMMENT '教师',
+    classroom VARCHAR(100) COMMENT '上课地点',
+    weekday TINYINT COMMENT '星期，1=周一至7=周日',
+    start_period TINYINT COMMENT '开始节次',
+    end_period TINYINT COMMENT '结束节次',
+    start_week TINYINT COMMENT '起始周',
+    end_week TINYINT COMMENT '结束周',
+    week_pattern VARCHAR(10) NOT NULL DEFAULT 'ALL' COMMENT 'ALL / ODD / EVEN',
+    raw_text TEXT COMMENT '来源单元格原文',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_timetable_entry_import (import_id),
+    INDEX idx_timetable_entry_weekday (weekday),
+    FOREIGN KEY (import_id) REFERENCES timetable_import(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='课表课程条目';
+
 -- 资讯表
 CREATE TABLE news (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -75,6 +112,5 @@ CREATE TABLE task_news (
     FOREIGN KEY (task_id) REFERENCES task(id) ON DELETE CASCADE,
     FOREIGN KEY (news_id) REFERENCES news(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='任务-资讯关联表';
-
 
 

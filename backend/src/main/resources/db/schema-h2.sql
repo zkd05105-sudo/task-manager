@@ -39,6 +39,43 @@ CREATE INDEX IF NOT EXISTS idx_task_assignee_id ON task(assignee_id);
 CREATE INDEX IF NOT EXISTS idx_task_creator_id ON task(creator_id);
 CREATE INDEX IF NOT EXISTS idx_task_deadline ON task(deadline);
 
+-- 课表导入批次：同一用户、同一学期、同一班级只保留一份当前课表
+CREATE TABLE IF NOT EXISTS timetable_import (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    owner_id BIGINT NOT NULL,
+    term VARCHAR(200) NOT NULL,
+    class_name VARCHAR(100) NOT NULL,
+    source_file_name VARCHAR(255),
+    special_notes TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES sys_user(id),
+    CONSTRAINT uk_timetable_import_owner_term_class UNIQUE (owner_id, term, class_name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_timetable_import_owner ON timetable_import(owner_id);
+
+-- 课表条目：节次、周次与单双周均结构化保存
+CREATE TABLE IF NOT EXISTS timetable_entry (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    import_id BIGINT NOT NULL,
+    course_name VARCHAR(200) NOT NULL,
+    teacher VARCHAR(100),
+    classroom VARCHAR(100),
+    weekday TINYINT,
+    start_period TINYINT,
+    end_period TINYINT,
+    start_week TINYINT,
+    end_week TINYINT,
+    week_pattern VARCHAR(10) NOT NULL DEFAULT 'ALL',
+    raw_text TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (import_id) REFERENCES timetable_import(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_timetable_entry_import ON timetable_entry(import_id);
+CREATE INDEX IF NOT EXISTS idx_timetable_entry_weekday ON timetable_entry(weekday);
+
 -- 资讯表
 CREATE TABLE IF NOT EXISTS news (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -65,4 +102,3 @@ CREATE TABLE IF NOT EXISTS task_news (
     FOREIGN KEY (news_id) REFERENCES news(id) ON DELETE CASCADE,
     CONSTRAINT uk_task_news UNIQUE (task_id, news_id)
 );
-
